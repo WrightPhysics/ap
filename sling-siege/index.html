@@ -142,6 +142,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .q-choice>span{position:absolute;left:8px;top:6px;font-weight:700;color:var(--muted)}
 .q-choice svg{display:block;margin:0 auto;max-width:100%;height:auto}
 .q-choices.txt .q-choice{text-align:left;padding:8px 10px 8px 30px}
+.mcq svg{max-width:100%;height:auto;display:block;margin:6px 0}
+.mcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 10px;margin:6px 0}.mcgrid b{display:block;font-size:13px;margin-bottom:-2px}
 .q-dial{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .q-dial svg{background:var(--floor);border:1px solid var(--line);border-radius:50%}
 .dial-b{cursor:pointer;outline:none}
@@ -461,6 +463,7 @@ body:not(.mode-board) .board{display:none}
 <div class="mp-clock" id="mpClock" hidden aria-live="off"></div>
 <div class="qwrap" id="qwrap" hidden><div class="qcard" id="qcard" role="dialog" aria-modal="true" aria-label="Question" tabindex="-1"></div></div>
 
+<script src="mc-bank.js"></script>
 <script>
 /* ======================================================================
    Question engine (phase 2). window.SSQ.open(type, onDone) shows one question in a card.
@@ -2542,10 +2545,10 @@ body:not(.mode-board) .board{display:none}
     fbd:'Pick the FBD',vad:'Pick the VAD',id:'ID → FBD forces',solve:'Solve it',spring:'Springs',
     sys:'Connected objects',drag:'Drag (resistive forces)',tan:'Speeding up on a circle',
     work:'Work by a changing force',wet:'Work–energy theorem',cons:'Conservation of energy',ux:'Force from U(x)',pow:'Power',
-    com:'Center of mass',coll:'Collisions and explosions',elas:'Elastic or inelastic?',comv:'Velocity of the center of mass'};
+    com:'Center of mass',coll:'Collisions and explosions',elas:'Elastic or inelastic?',comv:'Velocity of the center of mass',mc:'Concept check'};
   var TCODE={xt:'XT',rel:'REL',meet:'MEET',der:'DER',int:'INT',kin:'KIN',vt:'VT',launch:'LAUNCH',vec:'VEC',dir:'DIR',shot:'SHOT',
     fbd:'FBD',vad:'VAD',id:'ID',solve:'SOLVE',spring:'SPRING',sys:'SYS',drag:'DRAG',tan:'TAN',work:'WORK',wet:'WET',cons:'CONS',ux:'UX',pow:'POW',
-    com:'COM',coll:'COLL',elas:'ELAS',comv:'VCM'};
+    com:'COM',coll:'COLL',elas:'ELAS',comv:'VCM',mc:'MC'};
   var MODELS=[{m:'V',name:'CVPM',sub:'constant velocity'},{m:'A',name:'UAPM',sub:'constant acceleration'},{m:'P',name:'PMPM',sub:'projectile motion'},
     {m:'B',name:'BFPM',sub:'balanced forces'},{m:'U',name:'UbFPM',sub:'unbalanced forces'},{m:'C',name:'CnFPM',sub:'central net force'},
     {m:'E',name:'ETM',sub:'energy transfer'},{m:'M',name:'MTM',sub:'momentum transfer'}];
@@ -2557,10 +2560,25 @@ body:not(.mode-board) .board{display:none}
     'spring.B':{code:'SPRING',f:springQ},'sys.U':{code:'BLOCKS',f:sysQ},'drag.U':{code:'FALL',f:dragQ},'tan.C':{code:'CAR',f:tanQ},
     'work.E':{code:'FORCE',f:workQ},'wet.E':{code:'BOX',f:wetQ},'cons.E':{code:'TRACK',f:consQ},'ux.E':{code:'POT',f:uxQ},'pow.E':{code:'MOTOR',f:powQ},
     'com.M':{code:'MASS',f:comQ},'coll.M':{code:'CARTS',f:collQ},'elas.M':{code:'CARTS',f:elasQ},'comv.M':{code:'CARTS',f:comvQ}};
+  /* Concept check (Richard, 12/10): the multiple-choice questions from his three Practice MC sets (mc-bank.js, window.APMC),
+     one skill per model (mc.V ... mc.M). The seed in the ID is the question's number: MC-UAPM-108 = Kinematics #8.
+     A random seed picks one this device hasn't seen lately. Choices stay in their printed order (some say "Both A and C"). */
+  var MC_CODE={V:'CVPM',A:'UAPM',P:'PMPM',B:'BFPM',U:'UBFPM',C:'CNFPM',E:'ETM',M:'MTM'},mcRecent=[];
+  function mcQ(mo,seed){
+    var all=(window.APMC?window.APMC.list:[]).filter(function(o){return o.m===mo;}),it=all.filter(function(o){return o.id===seed;})[0];
+    if(!it){var fresh=all.filter(function(o){return mcRecent.indexOf(o.id)<0;});if(!fresh.length){mcRecent=mcRecent.filter(function(id){return !all.some(function(o){return o.id===id;});});fresh=all;}it=fresh[seed%fresh.length];}
+    mcRecent.push(it.id);if(mcRecent.length>60) mcRecent.shift();
+    var L='ABCDE';
+    return {sc:null,model:mo,title:'Concept check · '+it.set+' #'+it.n,kind:'choice',seed:it.id,gridCls:it.g||'',
+      left:'<div class="mcq">'+(it.sh?'<p>'+it.sh+'</p>':'')+(it.fig||'')+'<p>'+it.q+'</p></div>',prompt:'Choose the best answer.',
+      choices:it.c.map(function(c,i){return {html:c||(it.id===138?'Set ':'Graph ')+L[i],ok:L[i]===it.a,tag:L[i].toLowerCase(),why:''};}),explain:it.e};
+  }
+  ['V','A','P','B','U','C','E','M'].forEach(function(mo){OWN['mc.'+mo]={code:MC_CODE[mo],f:function(seed){return mcQ(mo,seed);}};});
   /* AP C Mechanics (Richard, 12/10): the six Fall models at the AP level plus ETM and MTM, CED Units 1-4 without
      2.6 (gravitation) and 4.2 (impulse). 29 question skills + choosing the model. */
   var PLAN={V:['xt','rel','meet'],A:['der','int','kin','vt'],P:['launch','vec','dir','shot'],B:['fbd','solve','spring'],U:['fbd','sys','drag'],C:['fbd','solve','tan'],
     E:['work','wet','cons','ux','pow'],M:['com','coll','elas','comv']};
+  Object.keys(PLAN).forEach(function(mo){PLAN[mo].push('mc');});   // a Concept check skill under every model (37 skills)
   /* Skills: every answer is logged under its skill, the question type plus the model
      (e.g. fbd.B, mmx.V), and the Step 1 model choice is a skill of its own. A skill is mastered when it has been right
      on the first try on MASTER_DAYS different days and its latest try wasn't wrong twice (mastery(), shared by
@@ -2617,7 +2635,7 @@ body:not(.mode-board) .board{display:none}
       seedState=seed;q=SCEN[k.type](gen.f());q.code=gen.code;
     } else {seedState=seed;q=OWN[skill].f(seed);q.code=OWN[skill].code;}
     q.type=k.type;q.skill=skill;q.model=k.model;
-    q.id=TCODE[k.type]+'-'+q.code+'-'+seed;
+    q.id=TCODE[k.type]+'-'+q.code+'-'+(q.seed||seed);
     res={type:k.type,id:q.id,model:null,tries:null,skill:skill,tag:''};done=onDone;
     var s1=q.step1||{},fam=FAMS[{V:1,A:1,P:1}[q.model]?'motion':'force'];
     var box=$('qcard');

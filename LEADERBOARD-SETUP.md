@@ -19,8 +19,8 @@ Until the URL is set the AP game runs without a leaderboard: nobody signs in, pr
 
 ## Settings in `leaderboard.gs`
 
-- `SKILL_COUNT = 29`: the 29 question skills (the AP game has no model step, so no "Choosing the model" skill).
-- `GOAL_PER_STUDENT = 12`: the class goal bar is 12 skills mastered per student on the roster.
+- `SKILL_COUNT = 37`: 29 question skills plus a Concept check (multiple choice) under each of the eight models. The AP game has no model step, so no "Choosing the model" skill.
+- `GOAL_PER_STUDENT = 15`: the class goal bar is 15 skills mastered per student on the roster.
 - `ATT_RE` accepts model letters V A P B U C E M.
 
 If the game's skills change, these must change with it, then **Deploy → Manage deployments → pencil → New version**.

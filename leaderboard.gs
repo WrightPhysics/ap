@@ -165,9 +165,9 @@ function strip_(list, myId) {
 /* ---------- final-review version ---------- */
 var ATT_RE = /^[A-Z]+-[A-Z]+-\d{1,9}~[a-z]+\.[VAPBUCEM]~[01]~[012]~[a-z]{0,12}$/;   // WORK-FORCE-48213~work.E~1~2~slip
                                // models: V CVPM, A UAPM, P PMPM, B BFPM, U UbFPM, C CnFPM, E ETM, M MTM
-var SKILL_COUNT = 29;          // the AP game's skills: 29 question skills (type + model, eight models); no model step in the AP game
+var SKILL_COUNT = 37;          // the AP game's skills: 29 question skills + a Concept check under each of the eight models; no model step
 var MASTER_DAYS = 2;           // a skill is mastered: right on the first try on this many days, latest try not wrong twice
-var GOAL_PER_STUDENT = 12;     // class goal: this many skills mastered per student on the roster (Fall: 12 of 28; AP: 12 of 29)
+var GOAL_PER_STUDENT = 15;     // class goal: this many skills mastered per student on the roster (Fall: 12 of 28; AP: 15 of 37)
 var FINAL_HEADERS = SCORE_HEADERS.concat(['Level']);
 var ATT_HEADERS = ['Time', 'Class', 'Student ID', 'Name', 'Question ID', 'Skill', 'Model right', 'Tries', 'First wrong pick', 'From'];
 
