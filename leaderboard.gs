@@ -165,9 +165,9 @@ function strip_(list, myId) {
 /* ---------- final-review version ---------- */
 var ATT_RE = /^[A-Z]+-[A-Z]+-\d{1,9}~[a-z]+\.[VAPBUCEM]~[01]~[012]~[a-z]{0,12}$/;   // WORK-FORCE-48213~work.E~1~2~slip
                                // models: V CVPM, A UAPM, P PMPM, B BFPM, U UbFPM, C CnFPM, E ETM, M MTM
-var SKILL_COUNT = 30;          // the AP game's skills: 29 question skills (type + model, eight models) + choosing the model
+var SKILL_COUNT = 29;          // the AP game's skills: 29 question skills (type + model, eight models); no model step in the AP game
 var MASTER_DAYS = 2;           // a skill is mastered: right on the first try on this many days, latest try not wrong twice
-var GOAL_PER_STUDENT = 13;     // class goal: this many skills mastered per student on the roster (Fall: 12 of 28; AP: 13 of 30)
+var GOAL_PER_STUDENT = 12;     // class goal: this many skills mastered per student on the roster (Fall: 12 of 28; AP: 12 of 29)
 var FINAL_HEADERS = SCORE_HEADERS.concat(['Level']);
 var ATT_HEADERS = ['Time', 'Class', 'Student ID', 'Name', 'Question ID', 'Skill', 'Model right', 'Tries', 'First wrong pick', 'From'];
 
@@ -238,7 +238,8 @@ function finalBoard_(cls) {
   rows_('Attempts').forEach(function (r) {
     if (cls !== ALL && norm_(r[1]) !== norm_(cls)) return;
     var b = rec(r), day = r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : '', tries = Number(r[7]);
-    [[String(r[5]), tries === 1, tries], ['model', r[6] === 'yes', r[6] === 'yes' ? 1 : 0]].forEach(function (x) {
+    // the AP game has no model step (its Model right column is always "no"), so only the question skill counts
+    [[String(r[5]), tries === 1, tries]].forEach(function (x) {
       var o = b.sk[x[0]] || (b.sk[x[0]] = { days: {}, last: null });
       if (x[1]) o.days[day] = 1;
       o.last = x[2];

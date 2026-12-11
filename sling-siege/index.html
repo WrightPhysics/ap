@@ -354,7 +354,7 @@ body:not(.mode-board) .board{display:none}
 <div class="qwrap" id="howwrap" hidden><div class="qcard how" id="howcard" role="dialog" aria-modal="true" aria-labelledby="howTitle">
   <h2 id="howTitle">How to play</h2>
   <ol class="how-steps">
-    <li><b>Answer the question to earn your shot.</b> First pick the model that fits (a wrong pick costs no try, and you see why), then answer.
+    <li><b>Answer the question to earn your shot.</b>
       How well you answer decides how you shoot: right on the first try, you <b>aim</b>; right on the second try, you <b>time</b> the release; wrong twice, you time it with the sling spinning faster.
       Three first tries in a row also show your next shot’s path.</li>
     <li><b>The sling cam</b> (top left) shows your sling up close while it spins. Watch which way it turns.
@@ -422,7 +422,7 @@ body:not(.mode-board) .board{display:none}
         <div class="tile"><b id="pN">0</b><span>questions</span></div>
         <div class="tile"><b id="pFirst">0</b><span>right first try</span></div>
         <div class="tile"><b id="pSecond">0</b><span>right second try</span></div>
-        <div class="tile"><b id="pModel">0 / 0</b><span>model choices right</span></div>
+        <div class="tile" hidden><b id="pModel">0 / 0</b><span>model choices right</span></div>
       </div>
     </div>
   </section>
@@ -2565,7 +2565,10 @@ body:not(.mode-board) .board{display:none}
      (e.g. fbd.B, mmx.V), and the Step 1 model choice is a skill of its own. A skill is mastered when it has been right
      on the first try on MASTER_DAYS different days and its latest try wasn't wrong twice (mastery(), shared by
      My progress, the end card and the mock leaderboard; leaderboard.gs does the same). */
-  var SKILLS=[{id:'model',name:'Choosing the model'}],SKILL_BY={};
+  /* No model step in the AP version (Richard, 12/10): the question opens straight away, there is no "Choosing the model"
+     skill, and the model point is folded into the question points (PTS, MPPTS). Set true to bring Step 1 back. */
+  var ASK_MODEL=false;
+  var SKILLS=ASK_MODEL?[{id:'model',name:'Choosing the model'}]:[],SKILL_BY={};
   MODELS.forEach(function(o){PLAN[o.m].forEach(function(t){var k={id:t+'.'+o.m,type:t,model:o.m,name:TNAMES[t]+' · '+o.name};SKILLS.push(k);SKILL_BY[k.id]=k;});});
   var PICKABLE=SKILLS.filter(function(k){return k.type&&k.type!=='shot';}).map(function(k){return k.id;});
   var MASTER_DAYS=2;
@@ -2623,10 +2626,10 @@ body:not(.mode-board) .board{display:none}
         '<span class="q-id" id="qIdTag" hidden title="Question ID: tell your teacher this if something looks wrong">ID '+q.id+'</span>'+
         (exitHook?'<button class="linkbtn q-exit" id="qExit">'+exitHook.label+'</button>':'')+'</div>'+
       '<div class="q-body"><div class="q-left">'+q.left+'</div><div class="q-right">'+
-        '<div class="q-step" id="qModel"><div class="label">Step 1 · '+(s1.prompt||'Which model is the most useful to apply here?')+'</div>'+
+        '<div class="q-step" id="qModel"'+(ASK_MODEL?'':' hidden')+'><div class="label">Step 1 · '+(s1.prompt||'Which model is the most useful to apply here?')+'</div>'+
           '<div class="q-models">'+fam.map(function(m){return '<button class="btn ghost" data-m="'+m+'"><b>'+MBTN[m][0]+'</b><span>'+MBTN[m][1]+'</span></button>';}).join('')+'</div>'+
           '<div class="q-fb" id="qModelFb"></div></div>'+
-        '<div class="q-step" id="qMain" hidden><div class="label">Step 2</div><p class="q-prompt">'+q.prompt+'</p><div id="qAns"></div>'+
+        '<div class="q-step" id="qMain"'+(ASK_MODEL?' hidden><div class="label">Step 2</div>':'>')+'<p class="q-prompt">'+q.prompt+'</p><div id="qAns"></div>'+
           '<div class="q-fb" id="qFb"></div><div id="qSol"></div>'+
           '<button class="btn" id="qDone" hidden>Continue</button></div>'+
       '</div></div>';
@@ -2634,6 +2637,7 @@ body:not(.mode-board) .board{display:none}
     if(exitHook) $('qExit').onclick=function(){exitHook.fn();};
     box.querySelectorAll('#qModel [data-m]').forEach(function(b){b.addEventListener('click',function(){pickModel(b.dataset.m);});});
     box.focus();   // the card, not the first answer: a Space press meant for the sling used to answer Step 1 (Tab reaches the choices)
+    if(!ASK_MODEL){res.model=false;$('qTag').hidden=false;buildAnswer();}   // no model step: straight to the question (a number box takes the focus)
   }
   /* A way out of an open question (navigation review, 12/7), set by the game for the mode it is in:
      Practice: Close (nothing is recorded); Play: Leave match (asks first). Multiplayer sets none. */
@@ -3484,11 +3488,11 @@ body:not(.mode-board) .board{display:none}
      (Aim, Aim with the path preview, Timing, Fast timing) and can bring the Einstein doll on now. No sign-in, and
      nothing is ever saved. */
   var TEST=/[?&]test\b/.test(location.search),testFire='aim';
-  /* Scoring (Play): model choice right +1, question right first try +3, second try +1, each hit on the computer +5, win +10.
+  /* Scoring (Play): question right first try +4, second try +2 (AP: no model step; the Fall game gives +1 for the model and +3/+1), each hit on the computer +5, win +10.
      How you fire comes from the question: first try = Aim, second try = Timing (8x), wrong twice = Fast timing (4x). */
-  var PTS={model:1,first:3,second:1,win:10,doll:5};
+  var PTS={model:0,first:4,second:2,win:10,doll:5};   // AP: no model step, so its point is part of first/second (Fall: 1 + 3, 1 + 1)
   // multiplayer questions (Richard 12/4): first try 5 and second try 2 with the model right, so answers are about half the score
-  var MPPTS={model:1,first:4,second:1};
+  var MPPTS={model:0,first:5,second:2};   // AP: the model point folded in, as above
   /* A hit on the computer scores by accuracy: how far from the middle of its tank (left or right) the cow lands.
      Cows come down from above, so this is the horizontal distance; a cow on the middle of the roof is a bullseye.
      Any hit still does one health dot of damage. */
@@ -3841,14 +3845,14 @@ body:not(.mode-board) .board{display:none}
   }
   function showEnd(){
     var st=stats,rows=[
-      ['Model choices right ('+st.model+' of '+st.n+')','+'+st.model*PTS.model],
+    ].concat(PTS.model?[['Model choices right ('+st.model+' of '+st.n+')','+'+st.model*PTS.model]]:[]).concat([
       ['Questions right on the first try ('+st.first+')','+'+st.first*PTS.first],
       ['Questions right on the second try ('+st.second+')','+'+st.second*PTS.second],
       ['Hits on the computer ('+st.hits+', closer to the center = more points)','+'+st.hitPts],
       ['Einstein doll bopped ('+st.dolls+')','+'+st.dolls*PTS.doll],
       ['Path previews earned ('+STREAK+' in a row)',st.previews],
       ['Win bonus ('+LEVELS[matchLevel].name+')','+'+(st.winPts||0)],
-      ['Bonus question on your own shot ('+(!st.bonus?'no shot between 10° and 80°':st.bonus.skipped?'skipped':st.bonus.tries===1?'first try: ×2':st.bonus.tries===2?'second try: ×1.5':'missed')+')','+'+(st.bonus?st.bonus.pts:0)]];
+      ['Bonus question on your own shot ('+(!st.bonus?'no shot between 10° and 80°':st.bonus.skipped?'skipped':st.bonus.tries===1?'first try: ×2':st.bonus.tries===2?'second try: ×1.5':'missed')+')','+'+(st.bonus?st.bonus.pts:0)]]);
     var types=Object.keys(TNAMES).filter(function(k){return st.byType[k].n;}).map(function(k){var t=st.byType[k];
       return '<tr><td>'+TNAMES[k]+'</td><td>'+(t.first?t.first+' first try':'')+(t.first&&t.second?', ':'')+(t.second?t.second+' second try':'')+(!t.first&&!t.second?'not yet':'')+' (of '+t.n+')</td></tr>';}).join('');
     // skills: what changed this match, and the one thing to do next (from this device's answers)
@@ -4314,7 +4318,7 @@ body:not(.mode-board) .board{display:none}
       '<details><summary>Every shot</summary>'+rk.map(function(x){return '<div class="label">'+esc(x.t.name)+'</div><table class="shots"><tr><th>#</th><th>Speed</th><th>Launch angle</th><th>Result</th></tr>'+
         x.t.stats.shots.map(function(q,i){return '<tr><td>'+(i+1)+'</td><td>'+(q.v?q.v.toFixed(1)+' m/s':'–')+'</td><td>'+(q.v?Math.round(q.ang)+'°':'–')+'</td><td>'+q.res+'</td></tr>';}).join('')+'</table>';}).join('')+
       (mp.room&&rd.n?'<div class="hint">Your quick retrieval while you waited: '+rd.right+' of '+rd.n+' right, +'+rdPts()+' points.</div>':'')+
-      '<div class="hint">A hit scores accuracy × (1 + H / '+HIGH+' m): accuracy 10 on the middle of the tank down to 3 at 2.25 m away; H = the arc’s height above the release point (the highest possible, straight up at 40 m/s, is 80 m, which doubles a hit). A hit tank is knocked back '+KNOCK+' m. A knockout: +'+KO.win+'. Questions: '+(MPPTS.model+MPPTS.first)+' for right on the first try, '+(MPPTS.model+MPPTS.second)+' on the second (with the right model). Bonus question about your own last shot: +'+MP_BONUS[1]+' first try, +'+MP_BONUS[2]+' second.'+(mp.room?' Quick retrieval (Retrieval): each 10 answered earns +1 for 5 right, +2 for 8, +3 for all 10, at most +'+RD_CAP+', or +10 for 30 of 30 right.':'')+'</div>'+
+      '<div class="hint">A hit scores accuracy × (1 + H / '+HIGH+' m): accuracy 10 on the middle of the tank down to 3 at 2.25 m away; H = the arc’s height above the release point (the highest possible, straight up at 40 m/s, is 80 m, which doubles a hit). A hit tank is knocked back '+KNOCK+' m. A knockout: +'+KO.win+'. Questions: '+(MPPTS.model+MPPTS.first)+' for right on the first try, '+(MPPTS.model+MPPTS.second)+' on the second. Bonus question about your own last shot: +'+MP_BONUS[1]+' first try, +'+MP_BONUS[2]+' second.'+(mp.room?' Quick retrieval (Retrieval): each 10 answered earns +1 for 5 right, +2 for 8, +3 for all 10, at most +'+RD_CAP+', or +10 for 30 of 30 right.':'')+'</div>'+
       '<div class="hint">Field seed '+mp.seed+(mp.room?', room '+mp.room+'.':'. Hot-seat practice: these answers are not saved to anyone’s progress.')+'</div></details>';
     $('endwrap').hidden=false;$('endcard').setAttribute('aria-label','Match over');(mp.room?$('endRe'):$('endAgain')).focus();
     function stopRe(){if(mp&&mp.endStop){mp.endStop();mp.endStop=null;}}

@@ -20,7 +20,7 @@ Richard Wright's AP Physics C: Mechanics section, served at **wrightphysics.org/
 - **Storage keys** (same origin as the Fall game, so they must differ): `ap.player` (sign-in, not shared with the Fall game, Richard 12/10), `apf.*` (queue, board prefs, attempts, level, how-to-play, room tally), `apmp.*` (rooms, pid, name), `ap.mock.*`, BroadcastChannel `apmp`.
 - **Sign-in required** (Richard, 12/10): `NEED_SIGN` / `mustSign()` in the game script. With a leaderboard URL set, every mode but the Leaderboard opens the sign-in card first, with no "play without saving". With no URL (as now), nothing to sign in to, so it stays open.
 - **`LEADERBOARD_URL` is empty** until Richard deploys the AP script (see `LEADERBOARD-SETUP.md`). Rooms across devices need it too.
-- **Models and skills** (Richard, 12/10): the six Fall models at the AP level plus ETM and MTM, CED Units 1–4 **without 2.6 (gravitation) and 4.2 (impulse)**. 29 question skills + choosing the model (`PLAN`):
+- **Models and skills** (Richard, 12/10): the six Fall models at the AP level plus ETM and MTM, CED Units 1–4 **without 2.6 (gravitation) and 4.2 (impulse)**. 29 question skills (`PLAN`):
   - V CVPM: `xt` (slope of an x–t graph), `rel` (relative velocity: moving walkway, river crossing), `meet`
   - A UAPM: `der` (x(t) → v, a, time at rest by derivatives), `int` (v(t) → Δx or x, a → v by integrals), `kin`, `vt` (piecewise v–t slope and signed area)
   - P PMPM: `launch`, `vec` (speed and direction from components at a time), `dir`, `shot` (bonus)
@@ -29,8 +29,9 @@ Richard Wright's AP Physics C: Mechanics section, served at **wrightphysics.org/
   - C CnFPM: `fbd`, `solve`, `tan` (speeding up on a circle: total a and its angle from v)
   - E ETM: `work` (∫F dx from a polynomial, or signed area of an F–x graph), `wet` (work–energy theorem), `cons` (springs, hills, friction as ΔU_int, LOL-style), `ux` (F = −dU/dx), `pow`
   - M MTM: `com` (point masses, rod with λ(x) = a + bx), `coll` (stick together, explosions), `elas` (choice: elastic / inelastic / perfectly inelastic / not possible), `comv` (v_cm, skaters pushing apart)
-  - Orbit scenarios (`orbitS`) are left out of `GENS`. Step 1 shows CVPM/UAPM/PMPM for motion questions and BFPM/UbFPM/CnFPM/ETM/MTM for the rest (`FAMS`), so "energy or forces?" is part of the model choice.
-  - der/int use only constant-acceleration polynomials, so UAPM stays the honest model; non-constant a(t) would need another model answer (open question for Richard).
+  - Orbit scenarios (`orbitS`) are left out of `GENS`.
+- **No model step** (Richard, 12/10): `ASK_MODEL = false` in the question engine. A question opens straight to the answer, there is no "Choosing the model" skill (29 skills), the Practice "model choices right" tile is hidden, and the model point is folded into the question points: Play first try +4, second +2 (`PTS`); rooms first +5, second +2 (`MPPTS`), the same totals as the Fall game with the model right. Attempts still send a model field (always 0). Setting `ASK_MODEL = true` brings Step 1 back (with `FAMS`: CVPM/UAPM/PMPM, or BFPM/UbFPM/CnFPM/ETM/MTM), but then `SKILL_COUNT` in `leaderboard.gs` must go back to 30.
+  - The model letter in each skill id (`work.E`) still groups skills by model in Practice and My progress. der/int use constant-acceleration polynomials only; non-constant a(t) could be added now that no model answer is needed.
 - New builders live in one block after the PMPM code ("AP C Mechanics questions"): `NQ()` makes a numeric question from TeX steps (`plainTeX()` is the no-KaTeX fallback; unicode minus is turned into `-` in TeX). Each question ID is `TYPE-CODE-seed` as before.
 - `checkNum` also accepts the boxed answer of the worked solution (a boxed value rounded from shown in-between values was being marked wrong, e.g. LAUNCH-BALL-10447; this bug is also in the Fall game).
 - The retrieval bank adds AP vocabulary, units (J, W, kg·m/s, N/m, kg/s, kg/m), symbols, one-step equations (K, U_g, F_s, P, p, W) and facts.
