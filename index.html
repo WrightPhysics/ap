@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AP Physics C: Mechanics · Wright Physics</title>
+<meta name="description" content="AP Physics C: Mechanics review games and simulations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=STIX+Two+Text:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#E9EEF2; --panel:#FFFFFF; --ink:#1D2833; --muted:#5A6A77; --rule:#C9D3DB; --accent:#2F6FB5;
+  --body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --math:'STIX Two Text','Cambria Math','Times New Roman',serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --paper:#11171D; --panel:#1B242D; --ink:#E4EBF1; --muted:#9BABB7; --rule:#2E3B47; --accent:#72A9EA; }
+}
+:root[data-theme="dark"]{ --paper:#11171D; --panel:#1B242D; --ink:#E4EBF1; --muted:#9BABB7; --rule:#2E3B47; --accent:#72A9EA; }
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:48px 20px 56px}
+.back{display:inline-block;margin:0 0 18px;color:var(--accent);text-decoration:none;font-size:.95rem}
+.back:hover,.back:focus-visible{text-decoration:underline}
+h1{font-size:2.2rem;margin:0 0 6px;letter-spacing:-0.01em}
+.lede{margin:0 0 32px;color:var(--muted);font-size:1.1rem;max-width:60ch}
+.tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tool a{display:block;height:100%;padding:18px 20px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;color:inherit;text-decoration:none;transition:border-color .15s}
+.tool a:hover,.tool a:focus-visible{border-color:var(--accent);outline:none}
+.tool h2{margin:0 0 6px;font-size:1.1rem;color:var(--accent)}
+.tool p{margin:0;color:var(--muted);font-size:.95rem}
+.vec{font-family:var(--math);font-style:italic}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.tool a{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="/">&larr; Wright Physics</a>
+  <h1>AP Physics C: Mechanics</h1>
+  <p class="lede">Review games and simulations for AP Physics C: Mechanics.</p>
+  <ul class="tools">
+    <li class="tool"><a href="/ap/sling-siege/">
+      <h2>AP C Mechanics Sling Siege</h2>
+      <p>Earn each shot with an AP C Mechanics question, then battle the computer or classmates. Practice and track your progress too.</p>
+    </a></li>
+  </ul>
+  <footer>Richard Wright</footer>
+</main>
+</body>
+</html>
