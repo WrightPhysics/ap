@@ -18,8 +18,8 @@ Richard Wright's AP Physics C: Mechanics section, served at **wrightphysics.org/
 ## What differs from the Fall game
 
 - **Storage keys** (same origin as the Fall game, so they must differ): `ap.player` (sign-in, not shared with the Fall game, Richard 12/10), `apf.*` (queue, board prefs, attempts, level, how-to-play, room tally), `apmp.*` (rooms, pid, name), `ap.mock.*`, BroadcastChannel `apmp`.
-- **Sign-in required** (Richard, 12/10): `NEED_SIGN` / `mustSign()` in the game script. With a leaderboard URL set, every mode but the Leaderboard opens the sign-in card first, with no "play without saving". With no URL (as now), nothing to sign in to, so it stays open.
-- **`LEADERBOARD_URL` is empty** until Richard deploys the AP script (see `LEADERBOARD-SETUP.md`). Rooms across devices need it too.
+- **Sign-in required** (Richard, 12/10): `NEED_SIGN` / `mustSign()` in the game script. With a leaderboard URL set, every mode but the Leaderboard opens the sign-in card first, with no "play without saving". With no URL, nothing to sign in to, so it stays open.
+- **`LEADERBOARD_URL`** points at the AP web app (deployed by Richard 12/10 from the "AP Sling Siege leaderboard" Sheet, with Classes and Roster tabs). Sign-in is now required in every mode but the Leaderboard. If he redeploys as a *new* deployment the URL changes; Manage deployments → New version keeps it.
 - **Models and skills** (Richard, 12/10): the six Fall models at the AP level plus ETM and MTM, CED Units 1–4 **without 2.6 (gravitation) and 4.2 (impulse)**. 29 question skills (`PLAN`):
   - V CVPM: `xt` (slope of an x–t graph), `rel` (relative velocity: moving walkway, river crossing), `meet`
   - A UAPM: `der` (x(t) → v, a, time at rest by derivatives), `int` (v(t) → Δx or x, a → v by integrals), `kin`, `vt` (piecewise v–t slope and signed area)
@@ -43,4 +43,4 @@ In the browser console on a local server (`python3 -m http.server` in `ap/`): `S
 
 ## Status
 
-Built locally, not yet pushed. To do: Richard's go-ahead to push (then turn on Pages: main, root); the AP Sheet and its URL; a home-page card on wrightphysics.org linking to /ap/ (offered).
+Live at wrightphysics.org/ap/ (Pages: main, root), with the AP leaderboard connected (12/10). Open: a home-page card on wrightphysics.org linking to /ap/ (offered); a linearization skill (asked about, not started).
