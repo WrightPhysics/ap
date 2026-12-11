@@ -35,7 +35,7 @@
  * Nothing about students is returned without the right class code.
  */
 
-var MAX_SCORE = 74;          // 6 questions x (model 1 + first try 3) + 3 bullseyes x 10 + 2 Einstein dolls x 5 + win 10
+var MAX_SCORE = 104;         // AP: 6 questions x first try 4 + 3 hits x 20 (bullseye x2 for the highest arc) + 2 Einstein dolls x 5 + win 10
 var ALL = 'All classes';
 var TOP = 25;
 var SCORE_HEADERS = ['Time', 'Class', 'Student ID', 'Name', 'Score', 'Won', 'Model right', 'First try', 'Second try',

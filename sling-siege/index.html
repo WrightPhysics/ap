@@ -365,7 +365,7 @@ body:not(.mode-board) .board{display:none}
       <span class="how-aim how-tip"><b>Where to let go?</b> Think back to circular motion. While the cow goes around, the rope pulls it toward the center: that net force changes the direction of its velocity, and the velocity is always tangent to the circle. Let go, and the rope’s force is gone. The cow leaves with the velocity it had at that instant, along the tangent, and from then on only gravity acts. So let go where the cow is <i>moving</i> up and toward the other tank. That is not the side of the circle that faces the tank.</span></li>
     <li><b>Set the sling speed</b> with the slider under the field. More speed, faster launch. Landing in the hill? Try more speed or a higher launch.</li>
     <li><b>Drive</b> (optional): up to 10 m with ◀ ▶ (or hold A / D) before you shoot.</li>
-    <li><b>Fire</b> (or Space). Hit the other tank: the closer to the middle of the tank, the more points. After each shot the message tells you how far off you were. Knock over the Einstein doll if it shows up: +5.</li>
+    <li><b>Fire</b> (or Space). Hit the other tank: the closer to the middle of the tank, the more points (10 on the middle down to 3 at the edge), times 1 + <i>H</i> / 80 m, where <i>H</i> is how high your arc rises above the release point. The highest possible arc, 80 m, doubles a hit. After each shot the message tells you how far off you were. Knock over the Einstein doll if it shows up: +5.</li>
     <li><b>Bonus question</b> at the end, about your own last shot launched 10°–80° above the horizontal: <span class="how-solo">first try doubles your score, second try ×1.5.</span><span class="how-mpb" hidden>+10 for right on the first try, +5 on the second.</span></li>
   </ol>
   <div class="how-mp" id="howMp" hidden>
@@ -3272,7 +3272,7 @@ body:not(.mode-board) .board{display:none}
   function submit(stats){
     var p=player();if(!p) return Promise.resolve({ok:false,error:'Not signed in.'});
     var t=stats.byType,types=Object.keys(t).map(function(k){return k+':'+t[k].first+'/'+t[k].second+'/'+t[k].n;}).join(',');
-    var params={action:'submitf',cls:p.cls,code:p.code,sid:p.sid,score:stats.score,won:stats.win?1:0,model:stats.model,first:stats.first,
+    var params={action:'submitf',cls:p.cls,code:p.code,sid:p.sid,score:Math.round(stats.score),won:stats.win?1:0,model:stats.model,first:stats.first,
       second:stats.second,hits:stats.hits,doll:stats.dolls||0,n:stats.n,ids:(stats.ids||[]).join(','),types:types,
       lvl:stats.level||'rookie',att:attStr(stats.atts||[])};
     return call(params).catch(function(){
@@ -3506,7 +3506,7 @@ body:not(.mode-board) .board{display:none}
      (Aim, Aim with the path preview, Timing, Fast timing) and can bring the Einstein doll on now. No sign-in, and
      nothing is ever saved. */
   var TEST=/[?&]test\b/.test(location.search),testFire='aim';
-  /* Scoring (Play): question right first try +4, second try +2 (AP: no model step; the Fall game gives +1 for the model and +3/+1), each hit on the computer +5, win +10.
+  /* Scoring (Play): question right first try +4, second try +2 (AP: no model step; the Fall game gives +1 for the model and +3/+1), each hit on the computer accuracy × (1 + H / HIGH) as in multiplayer (AP, Richard 12/10: up to 20), win +10.
      How you fire comes from the question: first try = Aim, second try = Timing (8x), wrong twice = Fast timing (4x). */
   var PTS={model:0,first:4,second:2,win:10,doll:5};   // AP: no model step, so its point is part of first/second (Fall: 1 + 3, 1 + 1)
   // multiplayer questions (Richard 12/4): first try 5 and second try 2 with the model right, so answers are about half the score
@@ -3750,6 +3750,7 @@ body:not(.mode-board) .board{display:none}
   function explode(r){
     var owner=proj.owner,foe=tanks[1-owner],me=tanks[owner],hitAny=[];
     var shot=owner===0&&proj.v?{v:proj.v,ang:proj.ang}:null;
+    var Hpk=proj.uy>0?proj.uy*proj.uy/(2*G):0,hf=1+Hpk/HIGH;   // AP (Richard 12/10): Play hits score like multiplayer, accuracy × (1 + H / HIGH)
     if(proj.ux!==undefined){proj.trail.mm={x0:proj.x0,y0:proj.y0,ux:proj.ux,uy:proj.uy,ax:wind,tEnd:proj.t,owner:owner};lastMM=proj.trail.mm;}
     if(owner===0){trails[0].push({pts:proj.trail,n:stats.shots.length+1});if(trails[0].length>KEEP_TRAILS) trails[0].shift();}
     else trails[1]=proj.trail;
@@ -3766,15 +3767,16 @@ body:not(.mode-board) .board{display:none}
     var who=owner===0?'You':'The computer',msg;
     var band=null;
     if(owner===0&&hitAny.indexOf(1)>=0){
-      var dc=Math.abs(r.x-tanks[1].x);band=hitPoints(dc);
-      stats.hits++;stats.hitPts+=band[1];stats.score+=band[1];
-      pops.push({x:r.x,y:r.y+1,text:'+'+band[1],big:band[1]===10,t:0});
+      var dc=Math.abs(r.x-tanks[1].x),hp;band=hitPoints(dc);hp=r1p(r1p(accPts(dc))*hf);
+      stats.hits++;stats.hitPts=r1p(stats.hitPts+hp);stats.score=r1p(stats.score+hp);
+      pops.push({x:r.x,y:r.y+1,text:'+'+hp,big:band[1]===10,t:0});
+      var hTxt=' (accuracy '+r1p(accPts(dc))+' × '+hf.toFixed(2)+' for a '+Math.round(Hpk)+' m arc)';
     }
     var res;   // the short result for your shot table
     if(hitAny.indexOf(1-owner)>=0){
       if(owner===0){var side=dc<0.05?'':(r.x<tanks[1].x?' left of':' right of');
-        msg=band[2]+' +'+band[1]+' points: '+(side?dc.toFixed(1)+' m'+side:'right at')+' the middle of the computer’s tank.';
-        res=band[2].replace('!','')+', '+(side?dc.toFixed(1)+' m'+side.replace(' of','')+' of the middle':'dead center')+' (+'+band[1]+')';}
+        msg=band[2]+' +'+hp+' points: '+(side?dc.toFixed(1)+' m'+side:'right at')+' the middle of the computer’s tank'+hTxt+'.';
+        res=band[2].replace('!','')+', '+(side?dc.toFixed(1)+' m'+side.replace(' of','')+' of the middle':'dead center')+', '+Math.round(Hpk)+' m arc (+'+hp+')';}
       else msg='The computer hit your tank!';
     }
     else if(hitAny.indexOf(owner)>=0){msg=owner===0?'Ouch, you hit your own tank!':'The computer hit itself!';res='Hit your own tank';}
@@ -3866,7 +3868,7 @@ body:not(.mode-board) .board{display:none}
     ].concat(PTS.model?[['Model choices right ('+st.model+' of '+st.n+')','+'+st.model*PTS.model]]:[]).concat([
       ['Questions right on the first try ('+st.first+')','+'+st.first*PTS.first],
       ['Questions right on the second try ('+st.second+')','+'+st.second*PTS.second],
-      ['Hits on the computer ('+st.hits+', closer to the center = more points)','+'+st.hitPts],
+      ['Hits on the computer ('+st.hits+': closer to the center and higher arcs = more points)','+'+st.hitPts],
       ['Einstein doll bopped ('+st.dolls+')','+'+st.dolls*PTS.doll],
       ['Path previews earned ('+STREAK+' in a row)',st.previews],
       ['Win bonus ('+LEVELS[matchLevel].name+')','+'+(st.winPts||0)],
@@ -4994,7 +4996,7 @@ body:not(.mode-board) .board{display:none}
       terr.set(keep);rng=r0;mp=m0;return {count:st,fields:out};},   // the quick-review dock's tally (tests)
     shot:function(v,ang){stats.shots.push({v:v,ang:ang,res:'test'});return stats.score;},   // a pretend shot, for the bonus question
     preview:function(){$('qwrap').hidden=true;shooter=0;shotMode='aim';phase='aim';preview=true;sync();},
-    drop:function(x){$('qwrap').hidden=true;proj={x:x,y:th(x)+6,vx:0,vy:0,t:1,owner:0,trail:[[x,th(x)+6]]};shooter=0;phase='flight';}};
+    drop:function(x,uy){$('qwrap').hidden=true;proj={x:x,y:th(x)+6,vx:0,vy:0,t:1,owner:0,trail:[[x,th(x)+6]],uy:uy};shooter=0;phase='flight';}};   // uy: a pretend launch speed up, for the height factor
   if(TEST){
     $('testbar').hidden=false;
     $('testFire').addEventListener('change',function(e){testFire=e.target.value;
